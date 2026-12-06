@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Bluetooth</title>
+<style>
+  :root {
+    --bg-color: #ffffff;
+    --text-primary: #1a1a1a;
+    --text-secondary: #8c8c8c;
+    --accent-green: #22b573;
+    --divider: #f0f0f0;
+    --ripple: rgba(0, 0, 0, 0.05);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+
+  body {
+    background-color: var(--bg-color);
+    color: var(--text-primary);
+    max-width: 480px;
+    margin: 0 auto;
+    min-height: 100vh;
+    user-select: none;
+  }
+
+  .header {
+    display: flex;
+    align-items: center;
+    padding: 18px 20px;
+    background: #fff;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+
+  .back-btn {
+    background: none;
+    border: none;
+    padding: 4px;
+    margin-right: 18px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .header-title {
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+
+  .row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 24px;
+    transition: background 0.15s;
+  }
+
+  .row.clickable:active {
+    background-color: var(--ripple);
+  }
+
+  .row-title {
+    font-size: 16.5px;
+    font-weight: 400;
+    color: var(--text-primary);
+  }
+
+  .switch {
+    position: relative;
+    display: inline-block;
+    width: 48px;
+    height: 26px;
+  }
+
+  .switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+  }
+
+  .slider {
+    position: absolute;
+    cursor: pointer;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background-color: #d9d9d9;
+    transition: .25s ease;
+    border-radius: 34px;
+  }
+
+  .slider:before {
+    position: absolute;
+    content: "";
+    height: 20px;
+    width: 20px;
+    left: 3px;
+    bottom: 3px;
+    background-color: white;
+    transition: .25s ease;
+    border-radius: 50%;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+  }
+
+  input:checked + .slider {
+    background-color: var(--accent-green);
+  }
+
+  input:checked + .slider:before {
+    transform: translateX(22px);
+  }
+
+  .device-name-box {
+    padding: 12px 24px 18px 24px;
+    cursor: pointer;
+  }
+
+  .device-name-box:active {
+    background-color: var(--ripple);
+  }
+
+  .device-sub {
+    font-size: 13.5px;
+    color: var(--accent-green);
+    margin-top: 4px;
+    font-weight: 500;
+  }
+
+  .divider {
+    height: 1px;
+    background-color: var(--divider);
+    margin: 0 24px;
+  }
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 22px 24px 10px 24px;
+  }
+
+  .section-label {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    letter-spacing: 0.4px;
+    text-transform: uppercase;
+  }
+
+  .refresh-btn {
+    background: none;
+    border: none;
+    color: var(--accent-green);
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    padding: 4px 8px;
+    border-radius: 6px;
+  }
+
+  .refresh-btn:active {
+    background: rgba(34, 181, 115, 0.1);
+  }
+
+  .device-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 24px;
+    cursor: pointer;
+  }
+
+  .device-item:active {
+    background-color: var(--ripple);
+  }
+
+  .device-left {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+  }
+
+  .device-icon {
+    width: 22px;
+    height: 22px;
+    stroke: #7a7a7a;
+    fill: none;
+    stroke-width: 1.7;
+  }
+
+  .device-info-text {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .device-title {
+    font-size: 16px;
+    color: var(--text-primary);
+  }
+
+  .device-status {
+    font-size: 12.5px;
+    color: var(--accent-green);
+    margin-top: 2px;
+  }
+
+  .info-btn {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: 1.5px solid #333;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 600;
+    color: #333;
+    background: transparent;
+    cursor: pointer;
+  }
+
+  .empty-text {
+    padding: 16px 24px 22px 24px;
+    font-size: 14px;
+    color: var(--text-secondary);
+  }
+
+  .arrow-right {
+    width: 18px;
+    height: 18px;
+    stroke: #b3b3b3;
+    fill: none;
+    stroke-width: 1.8;
+  }
+
+  .disabled-state {
+    display: none;
+  }
+
+  /* Modal */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.4);
+    display: none;
+    align-items: flex-end;
+    justify-content: center;
+    z-index: 100;
+  }
+
+  .modal-backdrop.show {
+    display: flex;
+  }
+
+  .modal-sheet {
+    background: #fff;
+    width: 100%;
+    max-width: 480px;
+    border-radius: 20px 20px 0 0;
+    padding: 24px;
+    animation: slideUp 0.2s ease-out;
+  }
+
+  @keyframes slideUp {
+    from { transform: translateY(100%); }
+    to { transform: translateY(0); }
+  }
+
+  .modal-title {
+    font-size: 17px;
+    font-weight: 600;
+    margin-bottom: 16px;
+    text-align: center;
+  }
+
+  .modal-input {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1.5px solid var(--accent-green);
+    border-radius: 10px;
+    font-size: 16px;
+    outline: none;
+    margin-bottom: 20px;
+  }
+
+  .modal-actions {
+    display: flex;
+    gap: 12px;
+  }
+
+  .btn-cancel, .btn-save {
+    flex: 1;
+    padding: 12px;
+    border-radius: 10px;
+    font-size: 15px;
+    font-weight: 600;
+    border: none;
+    cursor: pointer;
+  }
+
+  .btn-cancel {
+    background: #f2f2f2;
+    color: #333;
+  }
+
+  .btn-save {
+    background: var(--accent-green);
+    color: #fff;
+  }
+</style>
+</head>
+<body>
+
+  <!-- Top Navigation Bar -->
+  <div class="header">
+    <button class="back-btn">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1a1a1a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="19" y1="12" x2="5" y2="12"></line>
+        <polyline points="12 19 5 12 12 5"></polyline>
+      </svg>
+    </button>
+    <span class="header-title">Bluetooth</span>
+  </div>
+
+  <!-- Main Toggle -->
+  <div class="row">
+    <span class="row-title">Bluetooth</span>
+    <label class="switch">
+      <input type="checkbox" id="btToggle" checked onchange="toggleBluetooth()">
+      <span class="slider"></span>
+    </label>
+  </div>
+
+  <!-- Device Name -->
+  <div class="device-name-box" onclick="openNameModal()">
+    <div class="row-title">Device name</div>
+    <div class="device-sub" id="deviceNameDisplay">OPPO A54</div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- Bluetooth Active Sections -->
+  <div id="btContent">
+    <!-- Paired Devices Section -->
+    <div class="section-header">
+      <span class="section-label">PAIRED DEVICES</span>
+    </div>
+    <div id="pairedList"></div>
+
+    <!-- Available Devices -->
+    <div class="section-header">
+      <span class="section-label">AVAILABLE DEVICES</span>
+      <button class="refresh-btn" id="refreshBtn" onclick="scanDevices()">Refresh</button>
+    </div>
+
+    <div id="availableList">
+      <div class="empty-text" id="emptyMsg">No nearby Bluetooth devices were found.</div>
+    </div>
+
+    <div class="divider"></div>
+  </div>
+
+  <!-- Advanced Settings -->
+  <div class="row clickable" style="margin-top: 6px;">
+    <span class="row-title">Advanced settings</span>
+    <svg class="arrow-right" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+      <polyline points="9 18 15 12 9 6"></polyline>
+    </svg>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- Rename Modal -->
+  <div class="modal-backdrop" id="nameModal" onclick="closeNameModal(event)">
+    <div class="modal-sheet" onclick="event.stopPropagation()">
+      <div class="modal-title">Device name</div>
+      <input type="text" class="modal-input" id="deviceNameInput" value="OPPO A54">
+      <div class="modal-actions">
+        <button class="btn-cancel" onclick="closeNameModal()">Cancel</button>
+        <button class="btn-save" onclick="saveDeviceName()">Save</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+  const btToggle = document.getElementById('btToggle');
+  const btContent = document.getElementById('btContent');
+  const pairedList = document.getElementById('pairedList');
+  const emptyMsg = document.getElementById('emptyMsg');
+  const refreshBtn = document.getElementById('refreshBtn');
+
+  const savedName = localStorage.getItem('bt_device_name');
+  if (savedName) {
+    document.getElementById('deviceNameDisplay').innerText = savedName;
+    document.getElementById('deviceNameInput').value = savedName;
+  }
+
+  let pairedDevices = JSON.parse(localStorage.getItem('bt_paired_devices') || '[]');
+  renderPairedDevices();
+
+  function renderPairedDevices() {
+    pairedList.innerHTML = '';
+
+    if (pairedDevices.length === 0) {
+      pairedList.innerHTML = `<div class="empty-text">No paired devices</div>`;
+      return;
+    }
+
+    pairedDevices.forEach((dev, index) => {
+      const item = document.createElement('div');
+      item.className = 'device-item';
+      item.innerHTML = `
+        <div class="device-left">
+          <svg class="device-icon" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="6.5 6.5 17.5 17.5 12 23 12 1 17.5 6.5 6.5 17.5"></polyline>
+          </svg>
+          <div class="device-info-text">
+            <span class="device-title">${dev.name}</span>
+            <span class="device-status" style="display: ${dev.connected ? 'block' : 'none'};">Connected</span>
+          </div>
+        </div>
+        <button class="info-btn" title="Unpair" onclick="event.stopPropagation(); unpairDevice(${index})">i</button>
+      `;
+      item.onclick = () => toggleConnect(index);
+      pairedList.appendChild(item);
+    });
+  }
+
+  function toggleConnect(index) {
+    pairedDevices = pairedDevices.map((d, i) => ({
+      ...d,
+      connected: i === index ? !d.connected : false
+    }));
+    savePairedDevices();
+    renderPairedDevices();
+  }
+
+  function unpairDevice(index) {
+    pairedDevices.splice(index, 1);
+    savePairedDevices();
+    renderPairedDevices();
+  }
+
+  function savePairedDevices() {
+    localStorage.setItem('bt_paired_devices', JSON.stringify(pairedDevices));
+  }
+
+  function toggleBluetooth() {
+    if (btToggle.checked) {
+      btContent.classList.remove('disabled-state');
+    } else {
+      btContent.classList.add('disabled-state');
+    }
+  }
+
+  async function scanDevices() {
+    refreshBtn.innerText = 'Searching...';
+    emptyMsg.innerText = 'Searching for nearby devices...';
+
+    if (navigator.bluetooth) {
+      try {
+        const device = await navigator.bluetooth.requestDevice({
+          acceptAllDevices: true
+        });
+        
+        const devName = device.name || 'Bluetooth Device';
+        const devId = device.id;
+
+        const exists = pairedDevices.findIndex(d => d.id === devId || d.name === devName);
+        if (exists === -1) {
+          pairedDevices.forEach(d => d.connected = false);
+          pairedDevices.push({ id: devId, name: devName, connected: true });
+        } else {
+          pairedDevices.forEach((d, i) => d.connected = (i === exists));
+        }
+
+        savePairedDevices();
+        renderPairedDevices();
+      } catch (err) {
+        // User cancelled or WebView preview
+      }
+    }
+
+    setTimeout(() => {
+      refreshBtn.innerText = 'Refresh';
+      emptyMsg.innerText = 'No nearby Bluetooth devices were found.';
+    }, 1000);
+  }
+
+  function openNameModal() {
+    document.getElementById('nameModal').classList.add('show');
+  }
+
+  function closeNameModal() {
+    document.getElementById('nameModal').classList.remove('show');
+  }
+
+  function saveDeviceName() {
+    const newName = document.getElementById('deviceNameInput').value.trim();
+    if (newName) {
+      document.getElementById('deviceNameDisplay').innerText = newName;
+      localStorage.setItem('bt_device_name', newName);
+    }
+    closeNameModal();
+  }
+</script>
+</body>
+  </html>
+    
